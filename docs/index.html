@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberShield — IoT Cyberattack Detection & Monitoring</title>
+  <style>
+    :root {
+      --bg-page: #F1F5F9;
+      --surface: #FFFFFF;
+      --border: #CBD5E1;
+      --border-soft: #E2E8F0;
+      --text-main: #0F172A;
+      --text-sub: #475569;
+      --text-muted: #64748B;
+      --primary: #0284C7;
+      --success: #16A34A;
+      --danger: #DC2626;
+      --warning: #D97706;
+      --purple: #7C3AED;
+      --blue: #2563EB;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EFF6FF 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .header-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .header-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-clock {
+      background: #F1F5F9;
+      color: #1E293B;
+      border: 1px solid var(--border);
+    }
+
+    .pill-live {
+      background: var(--success);
+      color: #FFFFFF;
+      box-shadow: 0 1px 4px rgba(22, 163, 74, 0.25);
+    }
+
+    .pill-link {
+      background: #0F172A;
+      color: #FFFFFF;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .pill-link:hover { opacity: 0.88; }
+
+    /* Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 6px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-soft {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #E0F2FE;
+      color: #0369A1;
+    }
+
+    /* Info rows & KPIs */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kpi-box.full {
+      grid-column: 1 / -1;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .kpi-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    /* Gauges */
+    .gauges-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .gauges-row, .kpi-row, .btn-grid { grid-template-columns: 1fr; }
+    }
+
+    .gauge-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .gauge-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .gauge-svg {
+      width: 100%;
+      max-width: 220px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Chart */
+    .chart-wrap {
+      background: #F8FAFC;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    canvas#trendChart {
+      width: 100%;
+      height: 190px;
+      display: block;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn:hover { filter: brightness(0.95); }
+    .btn:active { transform: scale(0.985); }
+
+    .btn-prevent { background: #059669; color: #FFFFFF; font-size: 15px; padding: 13px; }
+    .btn-fake { background: #EF4444; color: #FFFFFF; }
+    .btn-humidity { background: #F59E0B; color: #111827; }
+    .btn-rogue { background: #7C3AED; color: #FFFFFF; }
+    .btn-flood { background: #2563EB; color: #FFFFFF; }
+    .btn-clear { background: #E2E8F0; color: #0F172A; }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .section-subtitle {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Incident Table */
+    .table-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text-main);
+      background: #F8FAFC;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); background: #FFFFFF; }
+
+    .count-pill {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: #F1F5F9;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .table-scroll {
+      max-height: 340px;
+      overflow-y: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    thead th {
+      background: #F8FAFC;
+      border-bottom: 2px solid var(--border-soft);
+      color: #334155;
+      padding: 11px 14px;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      color: #334155;
+    }
+
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+
+    .attack-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 999;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: 380px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 820px) {
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+    .spec-item {
+      background: #F8FAFC;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+    .spec-item strong { color: var(--text-main); display: block; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="header-card">
+      <div>
+        <div class="header-title">🛡️ CyberShield — IoT Cyberattack Detection &amp; Monitoring</div>
+        <div class="header-sub">
+          Raspberry Pi Pico 2 W · DHT11 Sensor (GPIO 14) · Mosquitto MQTT · Real-Time Defense (Interactive Web Demo)
+        </div>
+      </div>
+      <div class="header-right">
+        <span id="clockBadge" class="pill pill-clock">🕒 --:--:--</span>
+        <span id="mqttBadge" class="pill pill-live">🟢 Demo Stream Active</span>
+        <a class="pill pill-link" href="https://github.com/shanmukh007-dev/CyberSheild" target="_blank" rel="noopener">
+          GitHub Repo ↗
+        </a>
+      </div>
+    </header>
+
+    <!-- Main 2-column grid -->
+    <div class="grid-2">
+      <!-- Left: Sensor Telemetry -->
+      <section class="card">
+        <div class="card-title">
+          <span>📡 Live Sensor Telemetry</span>
+          <span class="badge-soft" id="rateBadge">Rate: 1 msg/5s</span>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-box full">
+            <span class="kpi-label">Connected Device</span>
+            <span class="kpi-value" id="deviceVal">pico-001</span>
+          </div>
+        </div>
+
+        <div class="gauges-row">
+          <div class="gauge-box">
+            <div class="gauge-title">Temperature</div>
+            <svg class="gauge-svg" viewBox="0 0 220 135">
+              <path d="M 25 115 A 85 85 0 0 1 195 115" fill="none" stroke="#E2E8F0" stroke-width="16" stroke-linecap="round"/>
+              <path id="tempArcSafe" d="M 25 115 A 85 85 0 0 1 147 38" fill="none" stroke="#10B981" stroke-width="16" stroke-linecap="round"/>
+              <path id="tempArcDanger" d="M 147 38 A 85 85 0 0 1 195 115" fill="none" stroke="#EF4444" stroke-width="16" stroke-linecap="round"/>
+              <line id="tempNeedle" x1="110" y1="115" x2="110" y2="42" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="110" cy="115" r="6" fill="#0F172A"/>
+              <text id="tempText" x="110" y="92" text-anchor="middle" font-size="28" font-weight="800" fill="#0F172A">28°C</text>
+              <text x="24" y="132" font-size="11" fill="#64748B">0°C</text>
+              <text x="180" y="132" font-size="11" fill="#64748B">100°C</text>
+            </svg>
+          </div>
+
+          <div class="gauge-box">
+            <div class="gauge-title">Humidity</div>
+            <svg class="gauge-svg" viewBox="0 0 220 135">
+              <path d="M 25 115 A 85 85 0 0 1 195 115" fill="none" stroke="#E2E8F0" stroke-width="16" stroke-linecap="round"/>
+              <path d="M 25 115 A 85 85 0 0 1 175 62" fill="none" stroke="#0284C7" stroke-width="16" stroke-linecap="round"/>
+              <path d="M 175 62 A 85 85 0 0 1 195 115" fill="none" stroke="#F59E0B" stroke-width="16" stroke-linecap="round"/>
+              <line id="humNeedle" x1="110" y1="115" x2="110" y2="42" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="110" cy="115" r="6" fill="#0F172A"/>
+              <text id="humText" x="110" y="92" text-anchor="middle" font-size="28" font-weight="800" fill="#0F172A">70%</text>
+              <text x="24" y="132" font-size="11" fill="#64748B">0%</text>
+              <text x="180" y="132" font-size="11" fill="#64748B">100%</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <div class="chart-header">
+            <span>Live Temperature &amp; Humidity Trend</span>
+            <div class="legend">
+              <span><span class="legend-dot" style="background:#0284C7;"></span>Temp (°C)</span>
+              <span><span class="legend-dot" style="background:#10B981;"></span>Humidity (%)</span>
+            </div>
+          </div>
+          <canvas id="trendChart" width="560" height="190"></canvas>
+        </div>
+      </section>
+
+      <!-- Right: Security Controls & Quick Attack Simulator -->
+      <section class="card">
+        <div class="card-title">
+          <span>🛡️ Security Controls &amp; Attack Simulator</span>
+          <span class="badge-soft">3 Detection Modules</span>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <span class="kpi-label">System Status</span>
+            <span class="kpi-value" id="systemStatusVal">🟢 MONITORING</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Attack Count</span>
+            <span class="kpi-value" id="attackCountVal" style="color:#DC2626;">0</span>
+          </div>
+          <div class="kpi-box full">
+            <span class="kpi-label">Latest Alert</span>
+            <span class="kpi-value" id="latestAlertVal">None</span>
+          </div>
+          <div class="kpi-box full">
+            <span class="kpi-label">Security Status</span>
+            <span class="kpi-value" id="securityStatusVal" style="color:#334155;">OK — Monitoring active</span>
+          </div>
+        </div>
+
+        <button class="btn btn-prevent" onclick="preventAttack()">
+          🛡️ PREVENT ATTACK (Stop Attack &amp; Restore Normal)
+        </button>
+
+        <div class="section-subtitle">Quick Attack Simulator</div>
+        <div class="btn-grid">
+          <button class="btn btn-fake" onclick="triggerFakeTemp()">🔥 Fake Temp (120°C)</button>
+          <button class="btn btn-humidity" onclick="triggerInvalidHumidity()">💧 Invalid Humidity (150%)</button>
+          <button class="btn btn-rogue" onclick="triggerRogueDevice()">👤 Rogue Device</button>
+          <button class="btn btn-flood" onclick="triggerFlood()">🌊 Flood Attack (125 msg/s)</button>
+        </div>
+
+        <button class="btn btn-clear" onclick="clearLogs()">🧹 Clear Alert History</button>
+      </section>
+    </div>
+
+    <!-- Bottom: Live Security Incident Log -->
+    <section class="card">
+      <div class="card-title">
+        <span>📋 Live Security Incident Log</span>
+        <span class="count-pill" id="incidentCountPill">Showing 0 of 0 incidents</span>
+      </div>
+
+      <div class="table-toolbar">
+        <input
+          id="searchInput"
+          class="search-input"
+          type="text"
+          placeholder="🔍 Search alerts by attack, device, status, time..."
+          oninput="renderTable()"
+        />
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Device</th>
+              <th>Attack Type</th>
+              <th>Details / Status</th>
+              <th>Temp</th>
+              <th>Humidity</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Architecture Summary -->
+    <section class="card">
+      <div class="card-title">
+        <span>⚙️ System Architecture &amp; Hardware Setup</span>
+        <span class="badge-soft">GitHub Pages Interactive Preview</span>
+      </div>
+      <div class="footer-grid">
+        <div class="spec-item">
+          <strong>Edge Node (Pico 2 W + DHT11)</strong>
+          VCC → 3.3V (Pin 36) · DATA → GP14 (Pin 19) · GND → GND (Pin 38). Publishes telemetry to <code>sensors/home/temperature</code>.
+        </div>
+        <div class="spec-item">
+          <strong>Detection Engine (Python)</strong>
+          Monitors <code>sensors/#</code> via <code>AuthGuard</code> (whitelist), <code>AnomalyDetector</code> (0–60°C, 0–100%), and <code>FloodDetector</code> (&gt;100 msg/s).
+        </div>
+        <div class="spec-item">
+          <strong>Alerts &amp; Local Stack</strong>
+          Local deployment runs Mosquitto (1883), Node-RED Dashboard 2.0 (1880), Gmail SMTP alerts, and JSON-Lines audit logs.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ALLOWED = ["pico-001", "pico-002", "pico-003"];
+    let lastValid = { device: "pico-001", temp: 28, hum: 70 };
+    let current = { device: "pico-001", temp: 28, hum: 70 };
+    let attackCount = 0;
+    let preventUntil = 0;
+    let history = [];
+    let chartPoints = [];
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3500);
+    }
+
+    function updateClock() {
+      document.getElementById("clockBadge").textContent = "🕒 " + new Date().toLocaleString();
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    function setNeedle(id, val) {
+      const clamped = Math.max(0, Math.min(100, val));
+      const angleDeg = -90 + (clamped / 100) * 180;
+      const rad = (angleDeg - 90) * (Math.PI / 180);
+      const x2 = 110 + 70 * Math.cos(rad);
+      const y2 = 115 + 70 * Math.sin(rad);
+      const el = document.getElementById(id);
+      el.setAttribute("x2", x2.toFixed(1));
+      el.setAttribute("y2", y2.toFixed(1));
+    }
+
+    function renderGauges() {
+      document.getElementById("deviceVal").textContent = current.device;
+      document.getElementById("tempText").textContent = current.temp + "°C";
+      document.getElementById("humText").textContent = current.hum + "%";
+      document.getElementById("tempText").setAttribute("fill", (current.temp < 0 || current.temp > 60) ? "#DC2626" : "#0F172A");
+      document.getElementById("humText").setAttribute("fill", (current.hum < 0 || current.hum > 100) ? "#DC2626" : "#0F172A");
+      setNeedle("tempNeedle", current.temp);
+      setNeedle("humNeedle", current.hum);
+    }
+
+    function pushChartPoint(t, h) {
+      chartPoints.push({ t, h });
+      if (chartPoints.length > 24) chartPoints.shift();
+      drawChart();
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById("trendChart");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 36, padR = 14, padT = 14, padB = 22;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const maxVal = Math.max(100, ...chartPoints.map(p => Math.max(p.t, p.h)));
+
+      // Grid lines
+      ctx.strokeStyle = "#E2E8F0";
+      ctx.fillStyle = "#64748B";
+      ctx.font = "11px Inter, sans-serif";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const val = Math.round((maxVal / 4) * i);
+        const y = padT + plotH - (val / maxVal) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.fillText(val, 4, y + 4);
+      }
+
+      if (chartPoints.length < 2) return;
+
+      function drawSeries(key, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        chartPoints.forEach((p, idx) => {
+          const x = padL + (idx / (chartPoints.length - 1)) * plotW;
+          const y = padT + plotH - (Math.max(0, p[key]) / maxVal) * plotH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        chartPoints.forEach((p, idx) => {
+          const x = padL + (idx / (chartPoints.length - 1)) * plotW;
+          const y = padT + plotH - (Math.max(0, p[key]) / maxVal) * plotH;
+          ctx.beginPath();
+          ctx.arc(x, y, 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      drawSeries("t", "#0284C7");
+      drawSeries("h", "#10B981");
+    }
+
+    function badgeStyle(attack) {
+      const a = attack.toLowerCase();
+      if (a.includes("humidity")) return "background:#FEF3C7;color:#B45309;border:1px solid #FDE68A;";
+      if (a.includes("unauthorized") || a.includes("rogue")) return "background:#EDE9FE;color:#6D28D9;border:1px solid #DDD6FE;";
+      if (a.includes("flood")) return "background:#DBEAFE;color:#1D4ED8;border:1px solid #BFDBFE;";
+      return "background:#FEE2E2;color:#B91C1C;border:1px solid #FECACA;";
+    }
+
+    function renderTable() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const filtered = q
+        ? history.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(q)))
+        : history;
+
+      document.getElementById("incidentCountPill").textContent =
+        `Showing ${filtered.length} of ${history.length} incidents`;
+
+      const tbody = document.getElementById("logBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="padding:24px;text-align:center;color:#64748B;">No security incidents recorded yet. System is monitoring normally.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td style="white-space:nowrap;">${r.time}</td>
+          <td style="font-weight:600;color:#0F172A;">${r.device}</td>
+          <td><span class="attack-pill" style="${badgeStyle(r.attack)}">${r.attack}</span></td>
+          <td>${r.status}</td>
+          <td style="font-weight:600;color:#0284C7;">${r.temp}</td>
+          <td style="font-weight:600;color:#059669;">${r.hum}</td>
+        </tr>
+      `).join("");
+    }
+
+    function recordPacket(device, temp, hum, rateLabel) {
+      const isValid = ALLOWED.includes(device) && temp >= 0 && temp <= 60 && hum >= 0 && hum <= 100 && !rateLabel;
+
+      if (isValid) {
+        lastValid = { device, temp, hum };
+      }
+
+      if (Date.now() < preventUntil && !isValid) {
+        return;
+      }
+
+      current = { device, temp, hum };
+      renderGauges();
+      pushChartPoint(temp, hum);
+
+      let attack = null;
+      let status = null;
+      if (rateLabel) {
+        attack = "Flood Attack";
+        status = "CRITICAL - Message rate 125 msg/s exceeded threshold (100 msg/s)";
+      } else if (!ALLOWED.includes(device)) {
+        attack = "Unauthorized Device";
+        status = "CRITICAL - Device ID not in authorized whitelist";
+      } else if (temp < 0 || temp > 60) {
+        attack = "Fake Data Injection";
+        status = "WARNING - Outside valid range [0.0°C – 60.0°C]";
+      } else if (hum < 0 || hum > 100) {
+        attack = "Invalid Humidity";
+        status = "WARNING - Outside valid range [0.0% – 100.0%]";
+      }
+
+      if (attack) {
+        attackCount += 1;
+        document.getElementById("attackCountVal").textContent = attackCount;
+        document.getElementById("latestAlertVal").textContent = attack;
+        document.getElementById("securityStatusVal").textContent = status;
+        document.getElementById("systemStatusVal").textContent = "🚨 ATTACK DETECTED";
+        document.getElementById("systemStatusVal").style.color = "#DC2626";
+
+        history.unshift({
+          time: new Date().toLocaleTimeString(),
+          device,
+          attack,
+          status,
+          temp,
+          hum
+        });
+        if (history.length > 20) history.pop();
+        renderTable();
+        showToast(`⚠️ ${attack} detected from ${device}!`);
+      }
+    }
+
+    function triggerFakeTemp() {
+      preventUntil = 0;
+      recordPacket("pico-001", 120, 55, false);
+    }
+
+    function triggerInvalidHumidity() {
+      preventUntil = 0;
+      recordPacket("pico-001", 30, 150, false);
+    }
+
+    function triggerRogueDevice() {
+      preventUntil = 0;
+      recordPacket("hacker_device", 30, 50, false);
+    }
+
+    function triggerFlood() {
+      preventUntil = 0;
+      document.getElementById("rateBadge").textContent = "Rate: 125 msg/s (FLOOD)";
+      document.getElementById("rateBadge").style.background = "#FEE2E2";
+      document.getElementById("rateBadge").style.color = "#B91C1C";
+      recordPacket("pico-001", 30, 50, true);
+      setTimeout(() => {
+        document.getElementById("rateBadge").textContent = "Rate: 1 msg/5s";
+        document.getElementById("rateBadge").style.background = "#E0F2FE";
+        document.getElementById("rateBadge").style.color = "#0369A1";
+      }, 3000);
+    }
+
+    function preventAttack() {
+      preventUntil = Date.now() + 30000;
+      attackCount = 0;
+      current = { ...lastValid };
+      renderGauges();
+      pushChartPoint(lastValid.temp, lastValid.hum);
+
+      document.getElementById("attackCountVal").textContent = "0";
+      document.getElementById("latestAlertVal").textContent = "None (Prevented)";
+      document.getElementById("securityStatusVal").textContent = "OK — Attack stopped & normal values restored";
+      document.getElementById("systemStatusVal").textContent = "🛡️ PROTECTED (Normal)";
+      document.getElementById("systemStatusVal").style.color = "#059669";
+      document.getElementById("rateBadge").textContent = "Rate: 1 msg/5s";
+      document.getElementById("rateBadge").style.background = "#E0F2FE";
+      document.getElementById("rateBadge").style.color = "#0369A1";
+      showToast(`🛡️ Attack prevented! Normal readings restored (${lastValid.temp}°C, ${lastValid.hum}%).`);
+    }
+
+    function clearLogs() {
+      history = [];
+      attackCount = 0;
+      document.getElementById("attackCountVal").textContent = "0";
+      document.getElementById("latestAlertVal").textContent = "None";
+      document.getElementById("securityStatusVal").textContent = "OK — Monitoring active";
+      document.getElementById("systemStatusVal").textContent = "🟢 MONITORING";
+      document.getElementById("systemStatusVal").style.color = "#0F172A";
+      renderTable();
+    }
+
+    // Seed initial telemetry points
+    [
+      [27, 69], [28, 70], [28, 70], [28, 71], [28, 70]
+    ].forEach(([t, h]) => pushChartPoint(t, h));
+    renderGauges();
+    renderTable();
+
+    // Ambient live telemetry simulation every 3s
+    setInterval(() => {
+      if (Date.now() < preventUntil || current.device === "pico-001" && current.temp <= 60 && current.hum <= 100) {
+        const nextT = 27 + Math.round(Math.random() * 2);
+        const nextH = 68 + Math.round(Math.random() * 4);
+        lastValid = { device: "pico-001", temp: nextT, hum: nextH };
+        current = { ...lastValid };
+        renderGauges();
+        pushChartPoint(nextT, nextH);
+      }
+    }, 3000);
+  </script>
+</body>
+</html>

@@ -1,7 +1,8 @@
 # IoT Cyberattack Detection System for Secure MQTT Networks
 
 > **Final-Year Engineering Project**  
-> Real-time detection of IoT cyberattacks using MQTT, Python, and Node-RED.
+> Real-time detection of IoT cyberattacks using MQTT, Python, and Node-RED.  
+> 🌐 **Live Web Demo (GitHub Pages):** https://shanmukh007-dev.github.io/CyberSheild/
 
 ---
 
