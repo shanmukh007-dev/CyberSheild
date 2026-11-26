@@ -12,7 +12,7 @@ BROKER_HOST = os.getenv("BROKER_HOST", "localhost")
 BROKER_PORT = int(os.getenv("BROKER_PORT", 1883))
 BROKER_USERNAME = os.getenv("BROKER_USERNAME", "detection_engine")
 BROKER_PASSWORD = os.getenv("BROKER_PASSWORD", "engine_pass_2024")
-ENGINE_CLIENT_ID = "detection_engine_v1"
+ENGINE_CLIENT_ID = f"detection_engine_v1_{os.getpid()}"
 
 # ── Topics ────────────────────────────────────────────────────
 TOPIC_SUBSCRIBE  = "sensors/#"          # listen to all sensor data

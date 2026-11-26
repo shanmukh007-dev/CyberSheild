@@ -127,12 +127,18 @@ echo [INFO] Starting Node-RED Dashboard (http://127.0.0.1:1880/dashboard)...
 start "Node-RED Dashboard" cmd /k "call "!NODERED_EXE!""
 set "NR_READY=1"
 
-rem -- 5. Start Detection Engine --------------------------------
+rem -- 5. Start Detection Engine (if not already running) --------
 :start_engine
+powershell -NoProfile -Command "if (Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'detection_engine[\\/]main\.py' }) { exit 0 } else { exit 1 }" >nul 2>&1
+if not errorlevel 1 (
+    echo [OK] Detection Engine is already running.
+    goto wait_web
+)
 echo [INFO] Starting IoT Cyberattack Detection Engine...
 start "Detection Engine" cmd /k "!PYTHON_CMD! detection_engine\main.py"
 
 rem -- 6. Wait for Node-RED (port 1880) and open Dashboard ------
+:wait_web
 for /L %%W in (1,1,15) do (
     netstat -ano 2>nul | findstr /R ":1880 .*LISTENING" >nul
     if not errorlevel 1 goto open_web
