@@ -598,6 +598,7 @@
     let current = { device: "pico-001", temp: 28, hum: 70 };
     let attackCount = 0;
     let preventUntil = 0;
+    let attackHold = false;
     let history = [];
     let chartPoints = [];
     let toastTimer = null;
@@ -765,6 +766,7 @@
       }
 
       if (attack) {
+        attackHold = true;
         attackCount += 1;
         document.getElementById("attackCountVal").textContent = attackCount;
         document.getElementById("latestAlertVal").textContent = attack;
@@ -815,6 +817,7 @@
     }
 
     function preventAttack() {
+      attackHold = false;
       preventUntil = Date.now() + 30000;
       attackCount = 0;
       current = { ...lastValid };
@@ -833,6 +836,7 @@
     }
 
     function clearLogs() {
+      attackHold = false;
       history = [];
       attackCount = 0;
       document.getElementById("attackCountVal").textContent = "0";
@@ -850,9 +854,9 @@
     renderGauges();
     renderTable();
 
-    // Ambient live telemetry simulation every 3s
+    // Ambient live telemetry simulation every 3s (paused while an attack is held on screen)
     setInterval(() => {
-      if (Date.now() < preventUntil || current.device === "pico-001" && current.temp <= 60 && current.hum <= 100) {
+      if (!attackHold) {
         const nextT = 27 + Math.round(Math.random() * 2);
         const nextH = 68 + Math.round(Math.random() * 4);
         lastValid = { device: "pico-001", temp: nextT, hum: nextH };
@@ -864,3 +868,4 @@
   </script>
 </body>
 </html>
+
