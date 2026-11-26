@@ -1,0 +1,534 @@
+[
+  {
+    "id": "flow_main",
+    "type": "tab",
+    "label": "IoT Cyberattack Detection",
+    "disabled": false,
+    "info": "Real-time MQTT security monitoring dashboard"
+  },
+
+  {
+    "id": "ui_base_config",
+    "type": "ui_base",
+    "theme": {
+      "name": "theme-dark",
+      "lightTheme": {
+        "default": "#0094CE",
+        "baseColor": "#0094CE",
+        "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+        "edited": false
+      },
+      "darkTheme": {
+        "default": "#097479",
+        "baseColor": "#097479",
+        "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+        "edited": false
+      },
+      "themeState": {
+        "base-color": {"default": "#097479", "value": "#097479", "edited": false},
+        "page-titlebar-backgroundColor": {"value": "#097479", "edited": false},
+        "page-backgroundColor": {"value": "#111111", "edited": false},
+        "page-sidebar-backgroundColor": {"value": "#000000", "edited": false},
+        "group-textColor": {"value": "#0eb8c0", "edited": false},
+        "group-borderColor": {"value": "#555555", "edited": false},
+        "group-backgroundColor": {"value": "#1e1e1e", "edited": false},
+        "widget-textColor": {"value": "#eeeeee", "edited": false},
+        "widget-backgroundColor": {"value": "#097479", "edited": false},
+        "widget-borderColor": {"value": "#333333", "edited": false},
+        "base-font": {"value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"}
+      },
+      "angularTheme": {
+        "primary": "indigo",
+        "accents": "blue",
+        "warn": "red",
+        "background": "grey",
+        "palette": "dark"
+      }
+    },
+    "site": {
+      "name": "IoT Cyberattack Detection",
+      "hideToolbar": "false",
+      "allowSwipe": "false",
+      "lockMenu": "false",
+      "allowTempTheme": "true",
+      "dateFormat": "DD/MM/YYYY",
+      "sizes": {
+        "sx": 48,
+        "sy": 48,
+        "gx": 6,
+        "gy": 6,
+        "cx": 6,
+        "cy": 6,
+        "px": 0,
+        "py": 0
+      }
+    }
+  },
+
+  {
+    "id": "mqtt_config",
+    "type": "mqtt-broker",
+    "name": "Mosquitto Local",
+    "broker": "localhost",
+    "port": "1883",
+    "clientid": "nodered_dashboard_01",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": "",
+    "credentials": {
+      "user": "nodered_dashboard",
+      "password": "dashboard_pass_2024"
+    }
+  },
+
+  {
+    "id": "ui_tab_security",
+    "type": "ui_tab",
+    "name": "Security Monitor",
+    "icon": "dashboard",
+    "order": 1,
+    "disabled": false,
+    "hidden": false
+  },
+
+  {
+    "id": "ui_group_sensor",
+    "type": "ui_group",
+    "name": "Live Sensor Data",
+    "tab": "ui_tab_security",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+
+  {
+    "id": "ui_group_security",
+    "type": "ui_group",
+    "name": "Security Status",
+    "tab": "ui_tab_security",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+
+  {
+    "id": "ui_group_alerts",
+    "type": "ui_group",
+    "name": "Alert Log",
+    "tab": "ui_tab_security",
+    "order": 3,
+    "disp": true,
+    "width": "12",
+    "collapse": false
+  },
+
+  {
+    "id": "ui_group_flood",
+    "type": "ui_group",
+    "name": "Flood & Network Status",
+    "tab": "ui_tab_security",
+    "order": 4,
+    "disp": true,
+    "width": "12",
+    "collapse": false
+  },
+
+  {
+    "id": "n_mqtt_sensor",
+    "type": "mqtt in",
+    "name": "sensors/# (ALL sensor topics)",
+    "topic": "sensors/#",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "mqtt_config",
+    "z": "flow_main",
+    "x": 130,
+    "y": 80,
+    "wires": [["n_parse_sensor"]]
+  },
+
+  {
+    "id": "n_parse_sensor",
+    "type": "function",
+    "name": "Extract sensor fields",
+    "func": "// Guard: payload must be a non-null object\nif (!msg.payload || typeof msg.payload !== 'object') {\n    node.warn('Non-object payload on ' + msg.topic + ': ' + JSON.stringify(msg.payload));\n    return null;\n}\n\nvar data   = msg.payload;\nvar temp   = (data.temperature !== undefined && data.temperature !== null)\n               ? Number(data.temperature) : null;\nvar device = data.device_id ? String(data.device_id) : 'unknown';\n\n// Output 1: numeric temperature to ui_gauge — drop if null\nvar tempMsg = null;\nif (temp !== null && !isNaN(temp)) {\n    tempMsg = { payload: temp };\n}\n\n// Output 2: device ID string to ui_text\nvar deviceMsg = { payload: device };\n\nreturn [tempMsg, deviceMsg];",
+    "outputs": 2,
+    "z": "flow_main",
+    "x": 370,
+    "y": 80,
+    "wires": [
+      ["n_gauge_temp"],
+      ["n_text_device_out"]
+    ]
+  },
+
+  {
+    "id": "n_gauge_temp",
+    "type": "ui_gauge",
+    "name": "Temperature Gauge",
+    "group": "ui_group_sensor",
+    "order": 1,
+    "width": "3",
+    "height": "3",
+    "gtype": "gage",
+    "title": "Temperature",
+    "label": "°C",
+    "format": "{{value}}°C",
+    "min": -20,
+    "max": 80,
+    "colors": ["#00b4d8", "#2ec4b6", "#e63946"],
+    "seg1": 0,
+    "seg2": 60,
+    "z": "flow_main",
+    "x": 610,
+    "y": 60,
+    "wires": []
+  },
+
+  {
+    "id": "n_text_device_out",
+    "type": "ui_text",
+    "name": "Active Device",
+    "group": "ui_group_sensor",
+    "order": 2,
+    "width": "3",
+    "height": "1",
+    "label": "Active Device",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "z": "flow_main",
+    "x": 610,
+    "y": 100,
+    "wires": []
+  },
+
+  {
+    "id": "n_mqtt_alerts",
+    "type": "mqtt in",
+    "name": "alerts/cyberattack",
+    "topic": "alerts/cyberattack",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "mqtt_config",
+    "z": "flow_main",
+    "x": 130,
+    "y": 220,
+    "wires": [["n_alert_processor"]]
+  },
+
+  {
+    "id": "n_alert_processor",
+    "type": "function",
+    "name": "Process Alert",
+    "func": "var a = msg.payload || {};\nvar type     = String(a.alert_type || 'UNKNOWN');\nvar severity = String(a.severity   || 'WARNING');\nvar ts       = String(a.timestamp  || new Date().toISOString());\nvar device   = String(a.device_id  || a.source || '-');\nvar reason   = String(a.reason     || a.detail || JSON.stringify(a).substring(0, 100));\n\n// Colour by severity\nvar color;\nif      (severity === 'CRITICAL') { color = '#e63946'; }\nelse if (severity === 'WARNING')  { color = '#f4a261'; }\nelse                              { color = '#2a9d8f'; }\n\n// HH:MM:SS from ISO timestamp\nvar timeStr = (ts.length > 19) ? ts.substring(11, 19) : ts;\n\n// Output 1 → counter increment (payload=1, counter fn adds it up)\nvar countMsg = { payload: 1 };\n\n// Output 2 → latest alert ui_text (payload MUST be string)\nvar latestMsg = { payload: '[' + severity + '] ' + type + ' — ' + reason };\n\n// Output 3 → security status ui_text (payload MUST be string)\nvar statusMsg = { payload: severity + ' — ' + type };\n\n// Output 4 → alert log accumulator (carries row fields as top-level props)\nvar tableMsg = {\n    payload:  timeStr + ' | ' + severity + ' | ' + type + ' | ' + device + ' | ' + reason,\n    timeStr:  timeStr,\n    severity: severity,\n    type:     type,\n    device:   device,\n    reason:   reason,\n    color:    color\n};\n\nreturn [countMsg, latestMsg, statusMsg, tableMsg];",
+    "outputs": 4,
+    "z": "flow_main",
+    "x": 370,
+    "y": 220,
+    "wires": [
+      ["n_alert_counter_fn"],
+      ["n_latest_alert"],
+      ["n_security_status"],
+      ["n_alert_table_accumulate"]
+    ]
+  },
+
+  {
+    "id": "n_alert_counter_fn",
+    "type": "function",
+    "name": "Increment Alert Counter",
+    "func": "var count = context.get('count') || 0;\ncount = count + 1;\ncontext.set('count', count);\nmsg.payload = String(count);\nreturn msg;",
+    "outputs": 1,
+    "z": "flow_main",
+    "x": 620,
+    "y": 180,
+    "wires": [["n_alert_counter"]]
+  },
+
+  {
+    "id": "n_alert_counter",
+    "type": "ui_text",
+    "name": "Alert Counter",
+    "group": "ui_group_security",
+    "order": 1,
+    "width": "3",
+    "height": "1",
+    "label": "Total Alerts",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "z": "flow_main",
+    "x": 860,
+    "y": 180,
+    "wires": []
+  },
+
+  {
+    "id": "n_latest_alert",
+    "type": "ui_text",
+    "name": "Latest Alert",
+    "group": "ui_group_security",
+    "order": 2,
+    "width": "6",
+    "height": "1",
+    "label": "Latest Alert",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "z": "flow_main",
+    "x": 620,
+    "y": 220,
+    "wires": []
+  },
+
+  {
+    "id": "n_security_status",
+    "type": "ui_text",
+    "name": "Security Status",
+    "group": "ui_group_security",
+    "order": 3,
+    "width": "3",
+    "height": "1",
+    "label": "Security Status",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "z": "flow_main",
+    "x": 620,
+    "y": 260,
+    "wires": []
+  },
+
+  {
+    "id": "n_alert_table_accumulate",
+    "type": "function",
+    "name": "Accumulate alert rows",
+    "func": "// Build and store up to 50 alert rows in flow context\nvar rows = flow.get('alertRows') || [];\nrows.unshift({\n    timeStr:  msg.timeStr  || '-',\n    severity: msg.severity || '-',\n    type:     msg.type     || '-',\n    device:   msg.device   || '-',\n    reason:   msg.reason   || '-'\n});\nif (rows.length > 50) rows = rows.slice(0, 50);\nflow.set('alertRows', rows);\nmsg.rows = rows;\nreturn msg;",
+    "outputs": 1,
+    "z": "flow_main",
+    "x": 370,
+    "y": 300,
+    "wires": [["n_alert_table"]]
+  },
+
+  {
+    "id": "n_alert_table",
+    "type": "ui_template",
+    "name": "Alert Log Table",
+    "group": "ui_group_alerts",
+    "order": 1,
+    "width": "12",
+    "height": "9",
+    "format": "<style>\n  .at { width:100%; border-collapse:collapse; font-size:13px; font-family:monospace; }\n  .at th { background:#097479; color:#fff; padding:6px 10px; text-align:left; }\n  .at td { padding:5px 10px; border-bottom:1px solid #333; color:#ddd; vertical-align:top; }\n  .at tr:nth-child(even) td { background:#1a1a1a; }\n  .at tr:nth-child(odd)  td { background:#111111; }\n  .CRITICAL { color:#e63946 !important; font-weight:bold; }\n  .WARNING  { color:#f4a261 !important; font-weight:bold; }\n  .INFO     { color:#2a9d8f !important; }\n  .sw { max-height:350px; overflow-y:auto; display:block; }\n</style>\n<div class=\"sw\">\n  <table class=\"at\">\n    <thead><tr><th>Time</th><th>Severity</th><th>Type</th><th>Device</th><th>Detail</th></tr></thead>\n    <tbody>\n      <tr ng-repeat=\"row in msg.rows track by $index\">\n        <td>{{row.timeStr}}</td>\n        <td class=\"{{row.severity}}\">{{row.severity}}</td>\n        <td>{{row.type}}</td>\n        <td>{{row.device}}</td>\n        <td>{{row.reason}}</td>\n      </tr>\n    </tbody>\n  </table>\n</div>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "z": "flow_main",
+    "x": 620,
+    "y": 300,
+    "wires": [[]]
+  },
+
+  {
+    "id": "n_mqtt_status",
+    "type": "mqtt in",
+    "name": "alerts/status (engine heartbeat)",
+    "topic": "alerts/status",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "mqtt_config",
+    "z": "flow_main",
+    "x": 130,
+    "y": 400,
+    "wires": [["n_status_display"]]
+  },
+
+  {
+    "id": "n_status_display",
+    "type": "function",
+    "name": "Format Engine Status",
+    "func": "var d = msg.payload || {};\nvar status  = d.status       || 'unknown';\nvar devices = d.device_count !== undefined ? d.device_count : 0;\nvar devList = Array.isArray(d.connected_devices) && d.connected_devices.length > 0\n                ? d.connected_devices.join(', ')\n                : 'none';\n\n// Output 1: engine online/offline string\nvar statusMsg  = { payload: (status === 'online') ? 'ONLINE' : 'OFFLINE' };\n\n// Output 2: device count as string (ui_text expects string)\nvar deviceMsg  = { payload: String(devices) };\n\n// Output 3: comma-separated device list\nvar devListMsg = { payload: devList };\n\nreturn [statusMsg, deviceMsg, devListMsg];",
+    "outputs": 3,
+    "z": "flow_main",
+    "x": 370,
+    "y": 400,
+    "wires": [
+      ["n_engine_status_text"],
+      ["n_device_count_text"],
+      ["n_device_list_text"]
+    ]
+  },
+
+  {
+    "id": "n_engine_status_text",
+    "type": "ui_text",
+    "name": "Engine Status",
+    "group": "ui_group_security",
+    "order": 4,
+    "width": "2",
+    "height": "1",
+    "label": "Engine",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "z": "flow_main",
+    "x": 620,
+    "y": 360,
+    "wires": []
+  },
+
+  {
+    "id": "n_device_count_text",
+    "type": "ui_text",
+    "name": "Device Count",
+    "group": "ui_group_security",
+    "order": 5,
+    "width": "2",
+    "height": "1",
+    "label": "Connected Devices",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "z": "flow_main",
+    "x": 620,
+    "y": 400,
+    "wires": []
+  },
+
+  {
+    "id": "n_device_list_text",
+    "type": "ui_text",
+    "name": "Device List",
+    "group": "ui_group_sensor",
+    "order": 3,
+    "width": "6",
+    "height": "1",
+    "label": "Known Devices",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "z": "flow_main",
+    "x": 620,
+    "y": 440,
+    "wires": []
+  },
+
+  {
+    "id": "n_mqtt_sensor_rate",
+    "type": "mqtt in",
+    "name": "sensors/# (rate monitor)",
+    "topic": "sensors/#",
+    "qos": "0",
+    "datatype": "utf8",
+    "broker": "mqtt_config",
+    "z": "flow_main",
+    "x": 130,
+    "y": 500,
+    "wires": [["n_msg_rate_counter"]]
+  },
+
+  {
+    "id": "n_msg_rate_counter",
+    "type": "function",
+    "name": "Track message rate",
+    "func": "// Sliding 2-second window counter\nvar now = Date.now();\nvar counts = flow.get('msgCounts') || [];\ncounts.push(now);\ncounts = counts.filter(function(t) { return now - t < 2000; });\nflow.set('msgCounts', counts);\nvar rate = Math.round(counts.length / 2);\n\n// Output 1: chart point — payload must be a number\nvar chartMsg = { payload: rate, topic: 'msg/s' };\n\n// Output 2: flood status string for ui_text\nvar floodMsg = {\n    payload: rate > 100\n        ? 'FLOOD DETECTED: ' + rate + ' msg/s'\n        : 'Normal: ' + rate + ' msg/s'\n};\n\nreturn [chartMsg, floodMsg];",
+    "outputs": 2,
+    "z": "flow_main",
+    "x": 370,
+    "y": 500,
+    "wires": [
+      ["n_flood_chart"],
+      ["n_flood_status_text"]
+    ]
+  },
+
+  {
+    "id": "n_flood_chart",
+    "type": "ui_chart",
+    "name": "Message Rate Chart",
+    "group": "ui_group_flood",
+    "order": 1,
+    "width": "8",
+    "height": "4",
+    "label": "Network Message Rate (msg/s)",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "Waiting for data...",
+    "dot": false,
+    "ymin": "0",
+    "ymax": "200",
+    "removeOlder": "60",
+    "removeOlderUnit": "5",
+    "cutout": 0,
+    "colors": ["#00b4d8", "#e63946", "#2ec4b6"],
+    "useOneColor": false,
+    "z": "flow_main",
+    "x": 620,
+    "y": 480,
+    "wires": [[]]
+  },
+
+  {
+    "id": "n_flood_status_text",
+    "type": "ui_text",
+    "name": "Flood Status",
+    "group": "ui_group_flood",
+    "order": 2,
+    "width": "4",
+    "height": "1",
+    "label": "Flood Status",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "z": "flow_main",
+    "x": 620,
+    "y": 520,
+    "wires": []
+  },
+
+  {
+    "id": "n_inject_init",
+    "type": "inject",
+    "name": "Initialize Dashboard",
+    "props": [{"p": "payload"}, {"p": "topic", "vt": "str"}],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 1,
+    "topic": "",
+    "payload": "{}",
+    "payloadType": "json",
+    "z": "flow_main",
+    "x": 130,
+    "y": 580,
+    "wires": [["n_init_defaults"]]
+  },
+
+  {
+    "id": "n_init_defaults",
+    "type": "function",
+    "name": "Set default values",
+    "func": "// Push sensible defaults to every widget on startup\n// ui_text requires string payloads; ui_gauge requires numbers\nvar alertCount = { payload: '0' };\nvar latest     = { payload: 'No alerts yet — system is monitoring' };\nvar secStatus  = { payload: 'OK — No threats detected' };\nvar engine     = { payload: 'OFFLINE' };\nvar devCount   = { payload: '0' };\nvar flood      = { payload: 'Normal: 0 msg/s' };\nreturn [[alertCount], [latest], [secStatus], [engine], [devCount], [flood]];",
+    "outputs": 6,
+    "z": "flow_main",
+    "x": 370,
+    "y": 580,
+    "wires": [
+      ["n_alert_counter"],
+      ["n_latest_alert"],
+      ["n_security_status"],
+      ["n_engine_status_text"],
+      ["n_device_count_text"],
+      ["n_flood_status_text"]
+    ]
+  }
+]
